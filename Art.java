@@ -134,8 +134,8 @@ class Art extends View {
   int hits;
   Progress(Main a){super(a);}
   void render(Canvas c){
-   float u=(w+3)/19;
-   for(int i=0;i<19;i++){float x=u*i;box(c,x,0,x+u-3,h,h/2,i<hits?BLUE:0xff313c51);}
+   float u=(w+3)/m.seen.length;
+   for(int i=0;i<m.seen.length;i++){float x=u*i;box(c,x,0,x+u-3,h,h/2,i<hits?BLUE:0xff313c51);}
   }
  }
 }

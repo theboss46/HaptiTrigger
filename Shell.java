@@ -75,7 +75,7 @@ final class Shell extends Art {
   transform(c,w,h);
   for(int j=0;j<2;j++){
    float cx=j==0?75:285;
-   shoulder(c,cx,17,24,17+j,axesName(j,true));
+   shoulder(c,cx,17,24,L2+j,axesName(j,true));
    shoulder(c,cx,38,32,8+j,axesName(j,false));
   }
   if(m.seen[15]){
@@ -118,9 +118,9 @@ final class Shell extends Art {
    if(m.held[i]){disk(c,x,y,16.5f,MINT);centre(c,namesFor(i),x,y,10,BG);}
   }
   disk(c,180,140,13,0xff0b0f19);disk(c,180,139,11.5f,state(14));centre(c,"PS",180,139,9,m.seen[14]?BG:INK);
-  box(c,168,156,192,162,3,0xff0b0e18);box(c,169,156,191,161,3,m.seen[16]?state(16):0xff667088);
+  box(c,168,156,192,162,3,0xff0b0e18);box(c,169,156,191,161,3,0xff667088);
  }
- String axesName(int j,boolean trigger){return m.names[(trigger?17:8)+j];}
+ String axesName(int j,boolean trigger){return m.names[(trigger?L2:8)+j];}
  String namesFor(int i){return m.names[i];}
  int state(int i){return m.held[i]?MINT:m.seen[i]?BLUE:0xff333c50;}
  void shoulder(Canvas c,float x,float y,float r,int i,String caption){

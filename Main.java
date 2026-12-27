@@ -19,10 +19,11 @@ import static uk.padlab.sense.Art.*;
 public class Main extends Activity implements InputManager.InputDeviceListener,BluetoothProfile.ServiceListener {
  static final int BG=0xff090d17,CARD=0xff141b2b,TILE=0xff202b41,MINT=0xff68f7cb,INK=0xfff4f7ff,SUB=0xff9ba9c1,BLUE=0xff70baff,VIOLET=0xffba9bff,BORDER=0xff263149;
  static final int[] ACC={BLUE,VIOLET};
- final String[] names={"Cross","Circle","Square","Triangle","Up","Down","Left","Right","L1","R1","L3","R3","Create","Options","PS","Touchpad","Mute","L2","R2"};
- final int[] codes={96,97,99,100,19,20,21,22,102,103,106,107,109,108,110,188,91,104,105};
- boolean[] held=new boolean[19],seen=new boolean[19];
- TextView[] tabs=new TextView[3],sides=new TextView[3],checkItems=new TextView[19];
+ static final int L2=16,R2=17;
+ final String[] names={"Cross","Circle","Square","Triangle","Up","Down","Left","Right","L1","R1","L3","R3","Create","Options","PS","Touchpad","L2","R2"};
+ final int[] codes={96,97,99,100,19,20,21,22,102,103,106,107,109,108,110,188,104,105};
+ boolean[] held=new boolean[names.length],seen=new boolean[names.length];
+ TextView[] tabs=new TextView[3],sides=new TextView[3],checkItems=new TextView[names.length];
  TextView status,last,count,msg,play,choose,tip,help,step,toggle,summary,subtitle,curveTitle,resetCal,phase,stTitle;
  LinearLayout root,inputs,effects,sticks,calibrate,screen,modal,curveCard,calActions;
  ScrollView scroll;
@@ -193,7 +194,7 @@ public class Main extends Activity implements InputManager.InputDeviceListener,B
   }
   note(l,"Use one DualSense at a time. If an effect persists, switch off the controller.",12);
   action(l,"Bluetooth settings",FULL,50,18,v->{dismiss();startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));});
-  TextView about=note(l,"HaptiTrigger   ·   v3.2",14);about.setGravity(Gravity.CENTER);
+  TextView about=note(l,"HaptiTrigger   ·   v3.2.1",14);about.setGravity(Gravity.CENTER);
  }
  void updateConnection(InputDevice d){
   boolean ok=pad!=-1&&d!=null;
@@ -221,7 +222,7 @@ public class Main extends Activity implements InputManager.InputDeviceListener,B
  void checklist(){
   LinearLayout l=sheet("Button checklist");
   String[] labels={"Face buttons","D-pad","Shoulders & sticks","System"};
-  int[][] sets={{0,1,2,3},{4,5,6,7},{8,9,17,18,10,11},{12,13,14,15,16}};
+  int[][] sets={{0,1,2,3},{4,5,6,7},{8,9,L2,R2,10,11},{12,13,14,15}};
   for(int i=0;i<4;i++){
    tag(l,labels[i].toUpperCase(Locale.ROOT),12);
    LinearLayout line=null;
@@ -239,7 +240,7 @@ public class Main extends Activity implements InputManager.InputDeviceListener,B
   t.setTextColor(col);t.setCompoundDrawables(null,null,seen[i]?icon("check",col,16):null,null);
  }
  void resetHistory(){
-  Arrays.fill(peak,0);for(int i=0;i<19;i++)seen[i]=held[i];
+  Arrays.fill(peak,0);for(int i=0;i<seen.length;i++)seen[i]=held[i];
   last.setText("Checklist");colour(0);meter.invalidate();plots.invalidate();
  }
  void clear(){
@@ -247,7 +248,7 @@ public class Main extends Activity implements InputManager.InputDeviceListener,B
  }
  void colour(int i){
   padView.invalidate();updateChip(i);int n=0;for(boolean s:seen)if(s)n++;
-  count.setText("Buttons   "+n+" / 19");progress.hits=n;progress.invalidate();
+  count.setText("Buttons   "+n+" / "+seen.length);progress.hits=n;progress.invalidate();
  }
  void hit(int i,boolean down){
   if(held[i]==down)return;held[i]=down;
@@ -484,7 +485,7 @@ public class Main extends Activity implements InputManager.InputDeviceListener,B
  public boolean dispatchKeyEvent(KeyEvent e){
   if((e.getDeviceId()==pad&&pad!=-1)||sony(e.getDevice())){
    int code=e.getKeyCode();
-   for(int i=0;i<codes.length;i++)if(code==codes[i]||(i==16&&e.getScanCode()==248)||(i==15&&e.getScanCode()==272)){
+   for(int i=0;i<codes.length;i++)if(code==codes[i]||(i==15&&e.getScanCode()==272)){
     hit(i,e.getAction()==0);return true;
    }
    if(e.getAction()==0)last.setText("Key "+code+"    Scan "+e.getScanCode());
@@ -504,7 +505,7 @@ public class Main extends Activity implements InputManager.InputDeviceListener,B
    boolean z=e.getDevice()!=null&&e.getDevice().getMotionRange(11)!=null;
    axes[2]=e.getAxisValue(z?11:12);axes[3]=e.getAxisValue(z?14:13);
    axes[4]=axis(e,17,23);axes[5]=axis(e,18,22);
-   for(int i=0;i<2;i++){peak[i]=Math.max(peak[i],axes[4+i]);hit(17+i,axes[4+i]>.02);}
+   for(int i=0;i<2;i++){peak[i]=Math.max(peak[i],axes[4+i]);hit(L2+i,axes[4+i]>.02);}
    float x=e.getAxisValue(15),y=e.getAxisValue(16);hit(4,y<-.5);hit(5,y>.5);hit(6,x<-.5);hit(7,x>.5);
    if(stage==1){for(int i=0;i<4;i++)if(Math.abs(axes[i])>.3)moved|=1<<(i/2);}
    if(stage==2)for(int i=0;i<4;i++){low[i]=Math.min(low[i],axes[i]);high[i]=Math.max(high[i],axes[i]);}
