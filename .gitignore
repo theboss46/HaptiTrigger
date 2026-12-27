@@ -1,0 +1,28 @@
+# Local signing material
+*.jks
+*.keystore
+*.pkcs12
+*.p12
+*.pem
+*.key
+*.der
+*.pfx
+key.properties
+local.properties
+.env
+.env.*
+# Generated files
+out/
+build/
+*.apk
+*.idsig
+*.aab
+*.class
+*.zip
+__pycache__/
+# Local editor settings
+.gradle/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
